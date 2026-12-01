@@ -1,0 +1,43 @@
+name: Build executables
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Windows executable
+    runs-on: windows-latest
+
+    steps:
+      - name: Download source code
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.17.0
+
+      - name: Install MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build Wand Enhancer
+        shell: pwsh
+        run: .\build.ps1 -Configuration Release
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wand-Enhancer-executables
+          path: |
+            WandEnhancer/bin/Release/*.exe
+            WandEnhancer/bin/Release/*.dll
+            WandEnhancer/bin/Release/*.json
+          if-no-files-found: error
