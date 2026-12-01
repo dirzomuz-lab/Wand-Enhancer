@@ -1,0 +1,19 @@
+name: Build executables
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Derle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist
+          pyinstaller --onefile .\main.py
+          Copy-Item dist\*.exe dist\output.exe -ErrorAction SilentlyContinue
